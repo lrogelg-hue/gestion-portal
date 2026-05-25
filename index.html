@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Repositorio Central de Gestión</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --nav-bg: #0f1f2e;
+    --nav-text: #c8d8e8;
+    --nav-active: #1a9e75;
+    --nav-hover: #1a3348;
+    --accent: #1a9e75;
+    --accent-light: #e1f5ee;
+    --text-main: #1a2533;
+    --text-muted: #4a6278;
+    --surface: #ffffff;
+    --bg: #f4f7fa;
+    --border: #dde5ed;
+    --tag-bg: #e1f5ee;
+    --tag-text: #0f6e56;
+    --sidebar-w: 260px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text-main);
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    background: var(--nav-bg);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    z-index: 100;
+    transition: transform .3s;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid #1e3045;
+  }
+  .sidebar-logo h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    color: #ffffff;
+    line-height: 1.35;
+  }
+  .sidebar-logo span {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: #5a8099;
+    margin-bottom: 6px;
+  }
+
+  .nav-section {
+    padding: 20px 0 8px;
+  }
+  .nav-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: #3d6278;
+    padding: 0 24px 8px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 24px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    color: var(--nav-text);
+    font-size: 14px;
+    font-weight: 400;
+    transition: background .18s, border-color .18s, color .18s;
+    text-decoration: none;
+  }
+  .nav-item:hover {
+    background: var(--nav-hover);
+    color: #ffffff;
+  }
+  .nav-item.active {
+    background: #0d2e1e;
+    border-left-color: var(--accent);
+    color: #5dcaa5;
+    font-weight: 500;
+  }
+  .nav-item .nav-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    opacity: .75;
+  }
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .sub-item {
+    padding-left: 52px;
+    font-size: 13px;
+    color: #6a8fa8;
+  }
+  .sub-item:hover { color: #c8d8e8; }
+  .sub-item.active { color: #5dcaa5; border-left-color: var(--accent); background: #091d11; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 24px;
+    border-top: 1px solid #1e3045;
+    font-size: 11px;
+    color: #3d6278;
+  }
+
+  /* ── MAIN CONTENT ── */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0;
+    z-index: 50;
+  }
+  .topbar-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .topbar-title strong { color: var(--text-main); }
+
+  .breadcrumb {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .breadcrumb span { color: var(--accent); }
+
+  #content {
+    flex: 1;
+    padding: 40px 48px;
+    max-width: 900px;
+  }
+
+  /* PAGE */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-hero {
+    background: linear-gradient(135deg, #0f1f2e 0%, #183344 100%);
+    border-radius: 16px;
+    padding: 40px 44px;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-hero::before {
+    content: '';
+    position: absolute; top: -40px; right: -40px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(26,158,117,.12);
+  }
+  .page-hero .hero-tag {
+    display: inline-block;
+    background: rgba(93,202,165,.15);
+    color: #5dcaa5;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .page-hero h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: #ffffff;
+    margin-bottom: 12px;
+  }
+  .page-hero p {
+    font-size: 15px;
+    color: #8aafc8;
+    line-height: 1.7;
+    max-width: 560px;
+    position: relative;
+  }
+
+  /* CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 32px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    cursor: pointer;
+    transition: box-shadow .2s, transform .2s, border-color .2s;
+  }
+  .card:hover {
+    box-shadow: 0 6px 24px rgba(15,31,46,.1);
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+  .card-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: var(--tag-bg);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+    font-size: 20px;
+  }
+  .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .card p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  /* SECTION BLOCK */
+  .section-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 20px;
+  }
+  .section-block h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-block h3 .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .section-block p {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.75;
+  }
+  .section-block ul {
+    list-style: none;
+    margin-top: 12px;
+  }
+  .section-block ul li {
+    padding: 6px 0;
+    font-size: 14px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .section-block ul li::before {
+    content: '→';
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .section-block ul li:last-child { border: none; }
+
+  .tag {
+    display: inline-block;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin: 4px 4px 0 0;
+  }
+
+  /* NOTE BOX */
+  .note-box {
+    background: #fff8e1;
+    border: 1px solid #f0c060;
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #7a5800;
+    margin-top: 8px;
+    line-height: 1.6;
+  }
+  .note-box strong { display: block; margin-bottom: 4px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    #content { padding: 24px 20px; }
+    .page-hero { padding: 28px 24px; }
+    .hamburger { display: flex !important; }
+  }
+
+  .hamburger {
+    display: none;
+    background: none; border: none;
+    flex-direction: column; gap: 5px;
+    cursor: pointer; padding: 4px;
+  }
+  .hamburger span {
+    width: 22px; height: 2px;
+    background: var(--text-main);
+    border-radius: 2px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <span>Repositorio Central</span>
+    <h1>Sistema de Gestión Organizacional</h1>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Inicio</div>
+    <a class="nav-item active" onclick="showPage('inicio')" href="#">
+      <span class="nav-icon">🏠</span> Bienvenida
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Etapas del Proceso</div>
+
+    <a class="nav-item" onclick="showPage('planeacion')" href="#">
+      <span class="nav-icon">📋</span> Planeación
+    </a>
+    <a class="sub-item nav-item" onclick="showPage('mision')" href="#">
+      Misión y Visión
+    </a>
+    <a class="sub-item nav-item" onclick="showPage('estrategias')" href="#">
+      Estrategias
+    </a>
+
+    <a class="nav-item" onclick="showPage('organizacion')" href="#">
+      <span class="nav-icon">🏗️</span> Organización
+    </a>
+    <a class="sub-item nav-item" onclick="showPage('estructura')" href="#">
+      Estructura Orgánica
+    </a>
+
+    <a class="nav-item" onclick="showPage('direccion')" href="#">
+      <span class="nav-icon">🚀</span> Dirección
+    </a>
+    <a class="sub-item nav-item" onclick="showPage('comunicacion')" href="#">
+      Comunicación asertiva
+    </a>
+    <a class="sub-item nav-item" onclick="showPage('decisiones')" href="#">
+      Toma de decisiones
+    </a>
+    <a class="sub-item nav-item" onclick="showPage('supervision')" href="#">
+      Supervisión y Mentoría
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    v1.0 · Gestión Organizacional
+  </div>
+</nav>
+
+<!-- ── MAIN ── -->
+<div id="main">
+  <div class="topbar">
+    <button class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-title" id="topbar-title">
+      <strong>Bienvenida</strong>
+    </div>
+    <div class="breadcrumb">
+      <span>Repositorio</span> / <span id="breadcrumb-leaf">Inicio</span>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <!-- ═══ INICIO ═══ -->
+    <div class="page active" id="page-inicio">
+      <div class="page-hero">
+        <div class="hero-tag">Repositorio Central</div>
+        <h2>Bienvenido al Sistema de Gestión</h2>
+        <p>Bienvenido al repositorio central de gestión. Utiliza el menú lateral para explorar las etapas o pregunta a nuestro Asistente IA en la esquina inferior.</p>
+      </div>
+      <div class="cards-grid">
+        <div class="card" onclick="showPage('planeacion')">
+          <div class="card-icon">📋</div>
+          <h3>Planeación</h3>
+          <p>Objetivos, misión, visión y estrategias para alcanzar las metas organizacionales.</p>
+        </div>
+        <div class="card" onclick="showPage('organizacion')">
+          <div class="card-icon">🏗️</div>
+          <h3>Organización</h3>
+          <p>Estructura orgánica, jerarquías y sistematización racional de los recursos.</p>
+        </div>
+        <div class="card" onclick="showPage('direccion')">
+          <div class="card-icon">🚀</div>
+          <h3>Dirección</h3>
+          <p>Liderazgo, comunicación y toma de decisiones en la fase de ejecución.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PLANEACIÓN ═══ -->
+    <div class="page" id="page-planeacion">
+      <div class="page-hero">
+        <div class="hero-tag">Etapa 1</div>
+        <h2>Planeación</h2>
+        <p>Consiste en la determinación de los objetivos y la elección de los cursos de acción para lograrlos, con base en la investigación y elaboración de un esquema detallado.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Misión y Visión</h3>
+        <p>El propósito fundamental y el estado futuro deseado de la organización.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Estrategias</h3>
+        <p>Cursos de acción general para alcanzar los objetivos organizacionales definidos en la planeación.</p>
+      </div>
+    </div>
+
+    <!-- ═══ MISIÓN Y VISIÓN ═══ -->
+    <div class="page" id="page-mision">
+      <div class="page-hero">
+        <div class="hero-tag">Planeación</div>
+        <h2>Misión y Visión</h2>
+        <p>El propósito fundamental y el estado futuro deseado de la organización.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Misión</h3>
+        <p>Define el propósito fundamental de la organización: <em>¿por qué existimos?</em> Describe las actividades principales, el público al que servimos y el valor que aportamos.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Visión</h3>
+        <p>Proyecta el estado futuro deseado: <em>¿hacia dónde vamos?</em> Sirve como guía inspiracional para la toma de decisiones estratégicas a largo plazo.</p>
+      </div>
+    </div>
+
+    <!-- ═══ ESTRATEGIAS ═══ -->
+    <div class="page" id="page-estrategias">
+      <div class="page-hero">
+        <div class="hero-tag">Planeación</div>
+        <h2>Estrategias</h2>
+        <p>Cursos de acción general para alcanzar los objetivos establecidos en la planeación.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> ¿Qué son las estrategias?</h3>
+        <p>Son los planes de acción de alto nivel diseñados para cumplir la misión y alcanzar la visión organizacional. Guían la asignación de recursos y prioridades.</p>
+        <ul>
+          <li>Alineación con la misión y visión organizacional.</li>
+          <li>Definición de prioridades y asignación de recursos.</li>
+          <li>Monitoreo de indicadores clave de desempeño (KPI).</li>
+          <li>Adaptación ante cambios del entorno.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══ ORGANIZACIÓN ═══ -->
+    <div class="page" id="page-organizacion">
+      <div class="page-hero">
+        <div class="hero-tag">Etapa 2</div>
+        <h2>Organización</h2>
+        <p>Es el establecimiento de la estructura necesaria para la sistematización racional de los recursos, mediante la determinación de jerarquías y funciones.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Estructura Orgánica</h3>
+        <p>Define la departamentalización, jerarquización y descripción de funciones para cada puesto de trabajo dentro de la organización.</p>
+      </div>
+    </div>
+
+    <!-- ═══ ESTRUCTURA ORGÁNICA ═══ -->
+    <div class="page" id="page-estructura">
+      <div class="page-hero">
+        <div class="hero-tag">Organización</div>
+        <h2>Estructura Orgánica</h2>
+        <p>Define la departamentalización, jerarquización y descripción de funciones para cada puesto de trabajo.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Componentes clave</h3>
+        <ul>
+          <li><strong>Departamentalización:</strong> Agrupación de funciones afines en unidades organizativas.</li>
+          <li><strong>Jerarquización:</strong> Definición de niveles de autoridad y responsabilidad.</li>
+          <li><strong>Descripción de puestos:</strong> Funciones, responsabilidades y perfiles de cada cargo.</li>
+          <li><strong>Líneas de comunicación:</strong> Canales formales de información entre niveles.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══ DIRECCIÓN ═══ -->
+    <div class="page" id="page-direccion">
+      <div class="page-hero">
+        <div class="hero-tag">Etapa 3</div>
+        <h2>Dirección</h2>
+        <p>Fase de ejecución. Aquí el liderazgo, la motivación y la comunicación son los pilares para guiar al equipo humano.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Comunicación asertiva</h3>
+        <p>Base para el entendimiento entre equipos y líderes.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Toma de decisiones</h3>
+        <p>Proceso analítico para elegir el mejor curso de acción.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Supervisión y Mentoría</h3>
+        <p>Acompañamiento continuo al equipo para garantizar resultados y desarrollo.</p>
+      </div>
+    </div>
+
+    <!-- ═══ COMUNICACIÓN ═══ -->
+    <div class="page" id="page-comunicacion">
+      <div class="page-hero">
+        <div class="hero-tag">Dirección</div>
+        <h2>Comunicación Asertiva</h2>
+        <p>La comunicación efectiva es el eje que sostiene la coordinación entre los miembros del equipo y sus líderes.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Principios</h3>
+        <ul>
+          <li>Claridad en el mensaje: evitar ambigüedades.</li>
+          <li>Escucha activa: comprender antes de responder.</li>
+          <li>Retroalimentación oportuna y constructiva.</li>
+          <li>Respeto y empatía en la interacción.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══ DECISIONES ═══ -->
+    <div class="page" id="page-decisiones">
+      <div class="page-hero">
+        <div class="hero-tag">Dirección</div>
+        <h2>Toma de Decisiones</h2>
+        <p>Proceso estructurado para identificar, analizar y elegir entre alternativas, minimizando el riesgo.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Proceso</h3>
+        <ul>
+          <li>Identificación del problema u oportunidad.</li>
+          <li>Recopilación y análisis de información.</li>
+          <li>Generación y evaluación de alternativas.</li>
+          <li>Selección, implementación y seguimiento.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ═══ SUPERVISIÓN ═══ -->
+    <div class="page" id="page-supervision">
+      <div class="page-hero">
+        <div class="hero-tag">Dirección</div>
+        <h2>Supervisión y Mentoría</h2>
+        <p>Acompañamiento continuo que combina el control de resultados con el desarrollo de las personas.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Supervisión</h3>
+        <p>Monitoreo del cumplimiento de tareas, tiempos y estándares de calidad. Permite detectar desviaciones y corregir oportunamente.</p>
+      </div>
+      <div class="section-block">
+        <h3><span class="dot"></span> Mentoría</h3>
+        <p>Relación de guía y apoyo que potencia el crecimiento profesional y personal del colaborador.</p>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+
+<script>
+  /* ── NAVIGATION ── */
+  const titles = {
+    inicio:'Bienvenida', planeacion:'Planeación', mision:'Misión y Visión',
+    estrategias:'Estrategias', organizacion:'Organización', estructura:'Estructura Orgánica',
+    direccion:'Dirección', comunicacion:'Comunicación Asertiva',
+    decisiones:'Toma de Decisiones', supervision:'Supervisión y Mentoría'
+  };
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.getElementById('topbar-title').innerHTML = '<strong>' + titles[id] + '</strong>';
+    document.getElementById('breadcrumb-leaf').textContent = titles[id];
+    const links = document.querySelectorAll('.nav-item');
+    links.forEach(l => { if (l.getAttribute('onclick') && l.getAttribute('onclick').includes("'"+id+"'")) l.classList.add('active'); });
+    if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('open');
+  }
+</script>
+</body>
+</html>
